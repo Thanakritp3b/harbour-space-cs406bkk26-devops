@@ -1,0 +1,13 @@
+[Unit]
+Description=myapp Go service
+After=network.target
+
+[Service]
+User=myapp
+Group=myapp
+ExecStart=/usr/local/bin/myapp
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
