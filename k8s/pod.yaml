@@ -1,0 +1,43 @@
+# Pod ชื่อ myapp ตามที่โจทย์กำหนด (kind: Pod, metadata.name: myapp)
+# IMAGE_PLACEHOLDER ถูกแทนด้วย image จริงใน Jenkinsfile ด้วย sed
+apiVersion: v1
+kind: Pod
+metadata:
+  name: myapp
+  labels:
+    app: myapp
+spec:
+  containers:
+    - name: myapp
+      image: IMAGE_PLACEHOLDER
+      imagePullPolicy: Always
+      ports:
+        - name: http
+          containerPort: 4444
+      # Stretch: requests + limits (memory ต้องมีทั้งคู่)
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 256Mi
+      # Stretch: probes ทั้งสองแบบยิง GET / ที่พอร์ต 4444
+      # readiness: ตัดสินว่า Pod รับ traffic จาก Service ได้หรือยัง (ไม่รีสตาร์ต)
+      readinessProbe:
+        httpGet:
+          path: /
+          port: 4444
+        initialDelaySeconds: 5
+        periodSeconds: 5
+        timeoutSeconds: 2
+        failureThreshold: 3
+      # liveness: ถ้าล้มเหลวติดกัน kubelet จะรีสตาร์ต container
+      livenessProbe:
+        httpGet:
+          path: /
+          port: 4444
+        initialDelaySeconds: 10
+        periodSeconds: 10
+        timeoutSeconds: 2
+        failureThreshold: 3
